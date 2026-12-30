@@ -1,7 +1,14 @@
+
 package com.example.fileapproval.service;
 
 import com.example.fileapproval.entity.User;
+import com.example.fileapproval.entity.Company;
+import com.example.fileapproval.entity.Role;
+
 import com.example.fileapproval.repository.UserRepository;
+import com.example.fileapproval.repository.CompanyRepository;
+import com.example.fileapproval.repository.RoleRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,9 +17,17 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final CompanyRepository companyRepository;
+    private final RoleRepository roleRepository;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(
+            UserRepository userRepository,
+            CompanyRepository companyRepository,
+            RoleRepository roleRepository) {
+
         this.userRepository = userRepository;
+        this.companyRepository = companyRepository;
+        this.roleRepository = roleRepository;
     }
 
     public User saveUser(User user) {
@@ -28,6 +43,26 @@ public class UserService {
         }
 
         return userRepository.save(user);
+    }
+
+    // Şirket ve rol seçerek kullanıcı oluşturma
+    public User createUser(
+            User user,
+            Long companyId,
+            Long roleId) {
+
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Şirket bulunamadı."));
+
+        Role role = roleRepository.findById(roleId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Rol bulunamadı."));
+
+        user.setCompany(company);
+        user.setRole(role);
+
+        return saveUser(user);
     }
 
     public User findUserById(Long id) {
